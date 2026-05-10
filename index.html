@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Révision Brevet Maths – 2 Semaines</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Unbounded:wght@300;600;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --surface: #12121a;
+  --card: #1a1a26;
+  --border: #2a2a3e;
+  --accent: #6c63ff;
+  --accent2: #ff6b6b;
+  --accent3: #43e97b;
+  --accent4: #f7971e;
+  --text: #e8e8f0;
+  --muted: #7070a0;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); color:var(--text); font-family:'Space Mono',monospace; min-height:100vh; overflow-x:hidden; }
+body::before { content:''; position:fixed; inset:0; background-image:linear-gradient(rgba(108,99,255,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(108,99,255,0.04) 1px,transparent 1px); background-size:40px 40px; pointer-events:none; z-index:0; }
+.container { max-width:1100px; margin:0 auto; padding:0 20px 60px; position:relative; z-index:1; }
+
+header { padding:50px 0 40px; text-align:center; }
+.header-tag { display:inline-block; font-size:10px; letter-spacing:4px; text-transform:uppercase; color:var(--accent); border:1px solid var(--accent); padding:4px 12px; margin-bottom:16px; }
+h1 { font-family:'Unbounded',sans-serif; font-weight:900; font-size:clamp(24px,5vw,48px); line-height:1.1; background:linear-gradient(135deg,#fff 0%,var(--accent) 60%,var(--accent2) 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin-bottom:12px; }
+.subtitle { color:var(--muted); font-size:11px; letter-spacing:2px; }
+
+.global-progress { background:var(--surface); border:1px solid var(--border); padding:18px 22px; margin:0 0 40px; display:flex; align-items:center; gap:16px; }
+.progress-label { font-family:'Unbounded',sans-serif; font-size:10px; font-weight:600; color:var(--muted); white-space:nowrap; }
+.progress-bar-wrap { flex:1; height:6px; background:var(--border); overflow:hidden; }
+.progress-bar-fill { height:100%; background:linear-gradient(90deg,var(--accent),var(--accent3)); transition:width 0.5s ease; width:0%; }
+.progress-count { font-family:'Unbounded',sans-serif; font-size:13px; font-weight:600; color:var(--accent3); white-space:nowrap; }
+
+.week-header { display:flex; align-items:center; gap:14px; margin:44px 0 18px; }
+.week-badge { font-family:'Unbounded',sans-serif; font-size:10px; font-weight:900; padding:5px 12px; letter-spacing:2px; }
+.w1 .week-badge { background:var(--accent); color:#fff; }
+.w2 .week-badge { background:var(--accent2); color:#fff; }
+.week-title { font-family:'Unbounded',sans-serif; font-size:12px; font-weight:300; color:var(--muted); }
+.week-line { flex:1; height:1px; background:var(--border); }
+
+.day-card { background:var(--card); border:1px solid var(--border); margin-bottom:10px; overflow:hidden; }
+.day-card.completed { background:#0d1f14; border-color:#1e4d2e; }
+.day-card.completed .day-header { opacity:0.6; }
+.day-header { display:flex; align-items:center; gap:14px; padding:16px 20px; cursor:pointer; user-select:none; }
+.day-header:hover { background:rgba(108,99,255,0.05); }
+.day-check { width:20px; height:20px; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; transition:all 0.2s; font-size:11px; }
+.day-card.completed .day-check { background:var(--accent3); border-color:var(--accent3); color:#000; }
+.day-num { font-family:'Unbounded',sans-serif; font-size:10px; font-weight:900; color:var(--muted); width:26px; flex-shrink:0; }
+.day-info { flex:1; min-width:0; }
+.day-name { font-family:'Unbounded',sans-serif; font-size:12px; font-weight:600; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.day-topic { font-size:10px; color:var(--muted); letter-spacing:1px; }
+.day-tag { font-size:9px; padding:3px 8px; letter-spacing:1px; font-weight:700; text-transform:uppercase; border:1px solid; flex-shrink:0; }
+.tag-algebra { color:var(--accent); border-color:var(--accent); }
+.tag-geo { color:var(--accent4); border-color:var(--accent4); }
+.tag-stats { color:var(--accent3); border-color:var(--accent3); }
+.tag-functions { color:#c084fc; border-color:#c084fc; }
+.tag-algo { color:#38bdf8; border-color:#38bdf8; }
+.tag-exam { color:var(--accent2); border-color:var(--accent2); }
+.tag-review { color:var(--muted); border-color:var(--muted); }
+.chevron { color:var(--muted); font-size:12px; transition:transform 0.3s; flex-shrink:0; }
+.day-card.open .chevron { transform:rotate(180deg); }
+
+.day-body { display:none; padding:0 20px 20px; border-top:1px solid var(--border); }
+.day-card.open .day-body { display:block; }
+
+.section-title { font-size:9px; letter-spacing:3px; color:var(--accent); text-transform:uppercase; margin:16px 0 10px; }
+
+.task-list { list-style:none; }
+.task-list li { font-size:11px; padding:5px 0; border-bottom:1px solid var(--border); color:var(--text); display:flex; align-items:flex-start; gap:8px; line-height:1.5; }
+.task-list li:last-child { border-bottom:none; }
+.task-list li::before { content:'▸'; color:var(--accent); flex-shrink:0; margin-top:2px; }
+
+/* YOUTUBE LINKS */
+.yt-grid { display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; }
+.yt-btn { display:inline-flex; align-items:center; gap:8px; padding:8px 12px; background:rgba(255,107,107,0.08); border:1px solid rgba(255,107,107,0.3); text-decoration:none; color:var(--text); font-family:'Space Mono',monospace; font-size:10px; transition:all 0.15s; cursor:pointer; }
+.yt-btn:hover { border-color:var(--accent2); background:rgba(255,107,107,0.15); color:#fff; }
+.yt-icon { font-size:14px; }
+
+/* EXERCISES */
+.ex-block { background:var(--surface); border:1px solid var(--border); padding:14px 16px; margin-top:8px; }
+.ex-block + .ex-block { margin-top:8px; }
+.ex-header { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.ex-title { font-size:11px; font-weight:700; color:var(--text); }
+.ex-difficulty { font-size:9px; padding:2px 7px; border:1px solid; text-transform:uppercase; letter-spacing:1px; }
+.diff-easy { color:var(--accent3); border-color:var(--accent3); }
+.diff-medium { color:var(--accent4); border-color:var(--accent4); }
+.diff-hard { color:var(--accent2); border-color:var(--accent2); }
+.ex-question { font-size:11px; color:var(--text); margin-top:10px; line-height:1.7; }
+.ex-question .math { font-family:'Space Mono',monospace; background:rgba(108,99,255,0.12); padding:2px 6px; }
+.show-corr-btn { display:inline-flex; align-items:center; gap:6px; margin-top:10px; padding:7px 12px; background:transparent; border:1px solid var(--accent); color:var(--accent); font-family:'Space Mono',monospace; font-size:10px; cursor:pointer; transition:all 0.15s; letter-spacing:1px; }
+.show-corr-btn:hover { background:rgba(108,99,255,0.15); }
+.correction { display:none; margin-top:10px; padding:12px; background:rgba(67,233,123,0.05); border-left:3px solid var(--accent3); }
+.correction.visible { display:block; }
+.correction p { font-size:11px; line-height:1.8; color:var(--text); }
+.correction .step { display:flex; gap:8px; margin-top:6px; }
+.correction .step-num { font-size:10px; font-weight:700; color:var(--accent3); flex-shrink:0; width:18px; }
+.correction .step-text { font-size:11px; line-height:1.7; }
+.correction .result { margin-top:8px; font-size:11px; font-weight:700; color:var(--accent3); }
+
+.reflexes-box { background:var(--surface); border:1px solid var(--accent); padding:20px 22px; margin:40px 0 0; }
+.reflexes-box h3 { font-family:'Unbounded',sans-serif; font-size:11px; font-weight:600; color:var(--accent); letter-spacing:2px; margin-bottom:14px; }
+.reflex-list { list-style:none; display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+@media(max-width:600px){ .reflex-list { grid-template-columns:1fr; } }
+.reflex-list li { font-size:11px; padding:8px 12px; background:rgba(108,99,255,0.06); border-left:3px solid var(--accent); color:var(--text); line-height:1.5; }
+
+.scroll-top { position:fixed; bottom:22px; right:22px; background:var(--accent); color:#fff; border:none; width:38px; height:38px; cursor:pointer; font-size:16px; display:flex; align-items:center; justify-content:center; opacity:0; transition:opacity 0.3s; z-index:100; }
+.scroll-top.visible { opacity:1; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <div class="header-tag">BREVET 3ème · Sujet B</div>
+  <h1>PLANNING RÉVISION<br>MATHS × 2 SEMAINES</h1>
+  <p class="subtitle">RÉFLEXES · AUTOMATISMES · MÉTHODES</p>
+</header>
+
+<div class="global-progress">
+  <span class="progress-label">PROGRESSION</span>
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill"></div></div>
+  <span class="progress-count" id="progressCount">0 / 14 jours</span>
+</div>
+
+<!-- ===== SEMAINE 1 ===== -->
+<div class="week-header w1">
+  <div class="week-badge">SEMAINE 1</div>
+  <span class="week-title">Fondamentaux</span>
+  <div class="week-line"></div>
+</div>
+
+<!-- J01 -->
+<div class="day-card" id="day1">
+  <div class="day-header" onclick="toggleDay('day1')">
+    <div class="day-check" onclick="toggleDone(event,'day1')">✓</div>
+    <div class="day-num">J01</div>
+    <div class="day-info">
+      <div class="day-name">LUNDI – Calcul & Automatismes</div>
+      <div class="day-topic">Fractions · Pourcentages · Conversions · Médiane</div>
+    </div>
+    <span class="day-tag tag-algebra">Calcul</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="day-body">
+    <div class="section-title">// À traiter</div>
+    <ul class="task-list">
+      <li>Fractions : simplifier, additionner, multiplier (20 ex rapides)</li>
+      <li>Pourcentages : calculer x% d'une valeur, trouver un taux</li>
+      <li>Conversions d'unités : km↔m, km/h→m/s, minutes↔heures</li>
+      <li>Médiane : trier la série, trouver la valeur du milieu</li>
+    </ul>
+
+    <div class="section-title">// Vidéos YouTube – cliquer pour rechercher</div>
+    <div class="yt-grid">
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=Yvan+Monka+fractions+operations+3eme" target="_blank"><span class="yt-icon">▶</span> Yvan Monka – fractions opérations 3ème</a>
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=Yvan+Monka+pourcentages+3eme+cours" target="_blank"><span class="yt-icon">▶</span> Yvan Monka – pourcentages 3ème</a>
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=maths+tiques+mediane+moyenne+statistiques+3eme" target="_blank"><span class="yt-icon">▶</span> Maths & Tiques – médiane et moyenne</a>
+    </div>
+
+    <div class="section-title">// Exercices avec correction</div>
+
+    <div class="ex-block">
+      <div class="ex-header">
+        <span class="ex-title">Calcul de pourcentage</span>
+        <span class="ex-difficulty diff-easy">Facile</span>
+      </div>
+      <div class="ex-question">Dans un collège de <span class="math">550 élèves</span>, 10% sont inscrits à l'Association Sportive. Combien d'élèves <strong>ne sont pas</strong> inscrits ?</div>
+      <button class="show-corr-btn" onclick="toggleCorr(this)">▸ Voir la correction</button>
+      <div class="correction">
+        <div class="step"><span class="step-num">1.</span><span class="step-text">Calculer 10% de 550 : <span class="math">550 × 10 / 100 = 55 élèves</span> inscrits.</span></div>
+        <div class="step"><span class="step-num">2.</span><span class="step-text">Élèves non inscrits : <span class="math">550 − 55 = 495 élèves</span></span></div>
+        <p class="result">✓ Réponse : 495 élèves ne sont pas inscrits à l'AS.</p>
+      </div>
+    </div>
+
+    <div class="ex-block">
+      <div class="ex-header">
+        <span class="ex-title">Médiane d'une série</span>
+        <span class="ex-difficulty diff-easy">Facile</span>
+      </div>
+      <div class="ex-question">Les notes d'un élève sont : <span class="math">7 ; 18 ; 6 ; 15 ; 9 ; 12 ; 17</span>. Quelle est la médiane ?</div>
+      <button class="show-corr-btn" onclick="toggleCorr(this)">▸ Voir la correction</button>
+      <div class="correction">
+        <div class="step"><span class="step-num">1.</span><span class="step-text">Trier dans l'ordre croissant : <span class="math">6 ; 7 ; 9 ; 12 ; 15 ; 17 ; 18</span></span></div>
+        <div class="step"><span class="step-num">2.</span><span class="step-text">7 valeurs → la médiane est la 4ème valeur (milieu).</span></div>
+        <p class="result">✓ Médiane = 12</p>
+      </div>
+    </div>
+
+    <div class="ex-block">
+      <div class="ex-header">
+        <span class="ex-title">Conversion vitesse / temps</span>
+        <span class="ex-difficulty diff-medium">Moyen</span>
+      </div>
+      <div class="ex-question">Une voiture roule à <span class="math">130 km/h</span>. Combien de temps met-elle pour parcourir 65 km ?<br>A. 30 min &nbsp;&nbsp; B. 15 min &nbsp;&nbsp; C. 65 min</div>
+      <button class="show-corr-btn" onclick="toggleCorr(this)">▸ Voir la correction</button>
+      <div class="correction">
+        <div class="step"><span class="step-num">1.</span><span class="step-text">Formule : <span class="math">t = d / v = 65 / 130 = 0,5 heure</span></span></div>
+        <div class="step"><span class="step-num">2.</span><span class="step-text">Convertir : <span class="math">0,5 h = 30 minutes</span></span></div>
+        <p class="result">✓ Réponse : A. 30 minutes</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- J02 -->
+<div class="day-card" id="day2">
+  <div class="day-header" onclick="toggleDay('day2')">
+    <div class="day-check" onclick="toggleDone(event,'day2')">✓</div>
+    <div class="day-num">J02</div>
+    <div class="day-info">
+      <div class="day-name">MARDI – Équations & Expressions</div>
+      <div class="day-topic">Équations · Développer · Facteurs premiers</div>
+    </div>
+    <span class="day-tag tag-algebra">Algèbre</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="day-body">
+    <div class="section-title">// À traiter</div>
+    <ul class="task-list">
+      <li>Réflexe : ax + b = cx + d → variables à gauche, nombres à droite, diviser</li>
+      <li>Développer et réduire une expression algébrique</li>
+      <li>Décomposition en facteurs premiers (ex: 90 = ?)</li>
+    </ul>
+    <div class="section-title">// Vidéos YouTube</div>
+    <div class="yt-grid">
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=Yvan+Monka+equation+premier+degre+resoudre+3eme" target="_blank"><span class="yt-icon">▶</span> Yvan Monka – équation 1er degré</a>
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=maths+tiques+developper+factoriser+3eme" target="_blank"><span class="yt-icon">▶</span> Maths & Tiques – développer factoriser</a>
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=Yvan+Monka+decomposition+facteurs+premiers" target="_blank"><span class="yt-icon">▶</span> Yvan Monka – facteurs premiers</a>
+    </div>
+    <div class="section-title">// Exercices avec correction</div>
+
+    <div class="ex-block">
+      <div class="ex-header"><span class="ex-title">Résoudre une équation</span><span class="ex-difficulty diff-easy">Facile</span></div>
+      <div class="ex-question">Résoudre : <span class="math">6x − 3 = 8x + 7</span></div>
+      <button class="show-corr-btn" onclick="toggleCorr(this)">▸ Voir la correction</button>
+      <div class="correction">
+        <div class="step"><span class="step-num">1.</span><span class="step-text">Variables à gauche : <span class="math">6x − 8x = 7 + 3</span></span></div>
+        <div class="step"><span class="step-num">2.</span><span class="step-text">Simplifier : <span class="math">−2x = 10</span></span></div>
+        <div class="step"><span class="step-num">3.</span><span class="step-text">Diviser par −2 : <span class="math">x = 10 / (−2) = −5</span></span></div>
+        <p class="result">✓ Solution : x = −5</p>
+      </div>
+    </div>
+
+    <div class="ex-block">
+      <div class="ex-header"><span class="ex-title">Décomposition en facteurs premiers</span><span class="ex-difficulty diff-easy">Facile</span></div>
+      <div class="ex-question">Donner la décomposition de <span class="math">90</span> en produit de facteurs premiers.</div>
+      <button class="show-corr-btn" onclick="toggleCorr(this)">▸ Voir la correction</button>
+      <div class="correction">
+        <div class="step"><span class="step-num">1.</span><span class="step-text"><span class="math">90 ÷ 2 = 45</span></span></div>
+        <div class="step"><span class="step-num">2.</span><span class="step-text"><span class="math">45 ÷ 3 = 15</span></span></div>
+        <div class="step"><span class="step-num">3.</span><span class="step-text"><span class="math">15 ÷ 3 = 5</span></span></div>
+        <div class="step"><span class="step-num">4.</span><span class="step-text"><span class="math">5</span> est premier.</span></div>
+        <p class="result">✓ 90 = 2 × 3² × 5</p>
+      </div>
+    </div>
+
+    <div class="ex-block">
+      <div class="ex-header"><span class="ex-title">Programme de calcul → expression</span><span class="ex-difficulty diff-medium">Moyen</span></div>
+      <div class="ex-question">Programme : choisir x → élever au carré → multiplier par 3 → retrancher le double du nombre choisi.<br>Parmi A = x(3x−2), B = 40, C = 6x−x², D = x²×3−2, laquelle correspond au programme ?</div>
+      <button class="show-corr-btn" onclick="toggleCorr(this)">▸ Voir la correction</button>
+      <div class="correction">
+        <div class="step"><span class="step-num">1.</span><span class="step-text">Étape par étape avec x : <span class="math">x → x² → 3x² → 3x² − 2x</span></span></div>
+        <div class="step"><span class="step-num">2.</span><span class="step-text">Factoriser : <span class="math">3x² − 2x = x(3x − 2)</span></span></div>
+        <div class="step"><span class="step-num">3.</span><span class="step-text">Vérification avec x=4 : <span class="math">4(12−2) = 4×10 = 40 ✓</span></span></div>
+        <p class="result">✓ Réponse : A = x(3x − 2)</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- J03 -->
+<div class="day-card" id="day3">
+  <div class="day-header" onclick="toggleDay('day3')">
+    <div class="day-check" onclick="toggleDone(event,'day3')">✓</div>
+    <div class="day-num">J03</div>
+    <div class="day-info">
+      <div class="day-name">MERCREDI – Fonctions</div>
+      <div class="day-topic">f(x) · Image · Antécédent · Lecture graphique</div>
+    </div>
+    <span class="day-tag tag-functions">Fonctions</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="day-body">
+    <div class="section-title">// À traiter</div>
+    <ul class="task-list">
+      <li>Image : f(3) → remplacer x par 3 dans la formule</li>
+      <li>Antécédent : f(x) = 60 → résoudre l'équation</li>
+      <li>Lire image et antécédent sur un graphique (cf. Exercice 4 du sujet)</li>
+      <li>Interpréter dans un contexte (côté d'un carré, aire…)</li>
+    </ul>
+    <div class="section-title">// Vidéos YouTube</div>
+    <div class="yt-grid">
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=Yvan+Monka+notion+fonction+image+antecedent+3eme" target="_blank"><span class="yt-icon">▶</span> Yvan Monka – image et antécédent</a>
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=maths+tiques+lire+graphique+fonction+3eme" target="_blank"><span class="yt-icon">▶</span> Maths & Tiques – lire un graphique</a>
+    </div>
+    <div class="section-title">// Exercices avec correction</div>
+
+    <div class="ex-block">
+      <div class="ex-header"><span class="ex-title">Calculer une image</span><span class="ex-difficulty diff-easy">Facile</span></div>
+      <div class="ex-question">Soit <span class="math">f(x) = 4x²</span>. Calculer <span class="math">f(3)</span>.</div>
+      <button class="show-corr-btn" onclick="toggleCorr(this)">▸ Voir la correction</button>
+      <div class="correction">
+        <div class="step"><span class="step-num">1.</span><span class="step-text">Remplacer x par 3 : <span class="math">f(3) = 4 × 3²</span></span></div>
+        <div class="step"><span class="step-num">2.</span><span class="step-text">Calculer : <span class="math">4 × 9 = 36</span></span></div>
+        <p class="result">✓ f(3) = 36</p>
+      </div>
+    </div>
+
+    <div class="ex-block">
+      <div class="ex-header"><span class="ex-title">Trouver un antécédent</span><span class="ex-difficulty diff-medium">Moyen</span></div>
+      <div class="ex-question">Soit <span class="math">f(x) = 4x²</span>. La surface totale de 4 carrés de côté x est f(x). Pour quelle valeur de x la surface est-elle égale à 49 m² ? (Exercice 4 du sujet)</div>
+      <button class="show-corr-btn" onclick="toggleCorr(this)">▸ Voir la correction</button>
+      <div class="correction">
+        <div class="step"><span class="step-num">1.</span><span class="step-text">Résoudre <span class="math">4x² = 49</span></span></div>
+        <div class="step"><span class="step-num">2.</span><span class="step-text"><span class="math">x² = 49 / 4 = 12,25</span></span></div>
+        <div class="step"><span class="step-num">3.</span><span class="step-text"><span class="math">x = √12,25 = 3,5 m</span></span></div>
+        <p class="result">✓ x = 3,5 m → c'est bien le côté donné dans l'exercice 4 !</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- J04 -->
+<div class="day-card" id="day4">
+  <div class="day-header" onclick="toggleDay('day4')">
+    <div class="day-check" onclick="toggleDone(event,'day4')">✓</div>
+    <div class="day-num">J04</div>
+    <div class="day-info">
+      <div class="day-name">JEUDI – Thalès & Pythagore</div>
+      <div class="day-topic">Triangles emboîtés · Rapports · Rectangle ou pas ?</div>
+    </div>
+    <span class="day-tag tag-geo">Géométrie</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="day-body">
+    <div class="section-title">// À traiter</div>
+    <ul class="task-list">
+      <li>Thalès : repérer triangles emboîtés + parallèles, écrire les 3 rapports égaux</li>
+      <li>Pythagore direct : calculer l'hypoténuse ou un côté</li>
+      <li>Réciproque de Pythagore : vérifier si un triangle est rectangle</li>
+    </ul>
+    <div class="section-title">// Vidéos YouTube</div>
+    <div class="yt-grid">
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=Yvan+Monka+theoreme+Thales+3eme+calcul" target="_blank"><span class="yt-icon">▶</span> Yvan Monka – théorème de Thalès</a>
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=maths+tiques+Pythagore+direct+reciproque+3eme" target="_blank"><span class="yt-icon">▶</span> Maths & Tiques – Pythagore direct et réciproque</a>
+    </div>
+    <div class="section-title">// Exercices avec correction</div>
+
+    <div class="ex-block">
+      <div class="ex-header"><span class="ex-title">Thalès – Question 6 du sujet</span><span class="ex-difficulty diff-medium">Moyen</span></div>
+      <div class="ex-question">Dans le triangle HFB, (MS) est parallèle à (BF). On a : HS = 5, HM = 4, MB = 2, HF = 12. Calculer HB.</div>
+      <button class="show-corr-btn" onclick="toggleCorr(this)">▸ Voir la correction</button>
+      <div class="correction">
+        <div class="step"><span class="step-num">1.</span><span class="step-text">(MS) ∥ (BF) dans le triangle HFB → Thalès : <span class="math">HM / HB = HS / HF</span></span></div>
+        <div class="step"><span class="step-num">2.</span><span class="step-text">HM = 4, HB = HM + MB = 4 + 2 = 6, HS = 5, HF = ?</span></div>
+        <div class="step"><span class="step-num">3.</span><span class="step-text"><span class="math">HF = HS × HB / HM = 5 × 6 / 4 = 7,5</span></span></div>
+        <p class="result">✓ HB = 6 (lecture directe) et HF = 7,5</p>
+      </div>
+    </div>
+
+    <div class="ex-block">
+      <div class="ex-header"><span class="ex-title">Pythagore – calcul de côté</span><span class="ex-difficulty diff-easy">Facile</span></div>
+      <div class="ex-question">Dans un triangle rectangle en D, on a AB = 18 cm et BD = 10,8 cm. Calculer AD.</div>
+      <button class="show-corr-btn" onclick="toggleCorr(this)">▸ Voir la correction</button>
+      <div class="correction">
+        <div class="step"><span class="step-num">1.</span><span class="step-text">Pythagore : <span class="math">AB² = AD² + BD²</span></span></div>
+        <div class="step"><span class="step-num">2.</span><span class="step-text"><span class="math">18² = AD² + 10,8²</span> → <span class="math">324 = AD² + 116,64</span></span></div>
+        <div class="step"><span class="step-num">3.</span><span class="step-text"><span class="math">AD² = 324 − 116,64 = 207,36</span></span></div>
+        <div class="step"><span class="step-num">4.</span><span class="step-text"><span class="math">AD = √207,36 = 14,4 cm</span></span></div>
+        <p class="result">✓ AD = 14,4 cm (correspond aux données du sujet !)</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- J05 -->
+<div class="day-card" id="day5">
+  <div class="day-header" onclick="toggleDay('day5')">
+    <div class="day-check" onclick="toggleDone(event,'day5')">✓</div>
+    <div class="day-num">J05</div>
+    <div class="day-info">
+      <div class="day-name">VENDREDI – Cercle & Angles inscrits</div>
+      <div class="day-topic">Angle inscrit · Diamètre · Exercice 2 complet</div>
+    </div>
+    <span class="day-tag tag-geo">Géométrie</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="day-body">
+    <div class="section-title">// À traiter</div>
+    <ul class="task-list">
+      <li>Réflexe clé : tout angle inscrit dans un demi-cercle = 90°</li>
+      <li>Diamètre = 2R → si R = 9 cm alors AB = 18 cm</li>
+      <li>Angle inscrit = moitié de l'angle au centre correspondant</li>
+      <li>Refaire l'Exercice 2 du sujet en entier</li>
+    </ul>
+    <div class="section-title">// Vidéos YouTube</div>
+    <div class="yt-grid">
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=Yvan+Monka+angle+inscrit+cercle+3eme" target="_blank"><span class="yt-icon">▶</span> Yvan Monka – angle inscrit dans un cercle</a>
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=maths+tiques+angle+inscrit+moitie+central+brevet" target="_blank"><span class="yt-icon">▶</span> Maths & Tiques – angle inscrit = moitié central</a>
+    </div>
+    <div class="section-title">// Exercices avec correction</div>
+
+    <div class="ex-block">
+      <div class="ex-header"><span class="ex-title">Exercice 2 – Q1 & Q2 du sujet</span><span class="ex-difficulty diff-medium">Moyen</span></div>
+      <div class="ex-question">C est un cercle de centre O et rayon 9 cm. [AB] est un diamètre. D est un point du cercle. <br>1) Justifier que le diamètre [AB] mesure 18 cm.<br>2) Démontrer que le triangle ABD est rectangle en D.</div>
+      <button class="show-corr-btn" onclick="toggleCorr(this)">▸ Voir la correction</button>
+      <div class="correction">
+        <div class="step"><span class="step-num">Q1.</span><span class="step-text">Diamètre = 2 × rayon = <span class="math">2 × 9 = 18 cm ✓</span></span></div>
+        <div class="step"><span class="step-num">Q2.</span><span class="step-text">[AB] est un diamètre du cercle C. D est un point du cercle. Donc D est sur le cercle de diamètre [AB].</span></div>
+        <div class="step"><span class="step-num"></span><span class="step-text">D'après le théorème de l'angle inscrit dans un demi-cercle : <span class="math">∠ADB = 90°</span></span></div>
+        <p class="result">✓ Le triangle ABD est rectangle en D.</p>
+      </div>
+    </div>
+
+    <div class="ex-block">
+      <div class="ex-header"><span class="ex-title">Exercice 2 – Q5 : calcul d'angle</span><span class="ex-difficulty diff-hard">Difficile</span></div>
+      <div class="ex-question">L'angle ABD mesure 37°. Calculer la mesure de l'angle BAD.</div>
+      <button class="show-corr-btn" onclick="toggleCorr(this)">▸ Voir la correction</button>
+      <div class="correction">
+        <div class="step"><span class="step-num">1.</span><span class="step-text">Triangle ABD rectangle en D → somme des angles = 180°</span></div>
+        <div class="step"><span class="step-num">2.</span><span class="step-text"><span class="math">∠BAD + ∠ABD + ∠ADB = 180°</span></span></div>
+        <div class="step"><span class="step-num">3.</span><span class="step-text"><span class="math">∠BAD + 37° + 90° = 180°</span></span></div>
+        <div class="step"><span class="step-num">4.</span><span class="step-text"><span class="math">∠BAD = 180° − 127° = 53°</span></span></div>
+        <p class="result">✓ L'angle BAD mesure 53°.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- J06 -->
+<div class="day-card" id="day6">
+  <div class="day-header" onclick="toggleDay('day6')">
+    <div class="day-check" onclick="toggleDone(event,'day6')">✓</div>
+    <div class="day-num">J06</div>
+    <div class="day-info">
+      <div class="day-name">SAMEDI – Statistiques & Probabilités</div>
+      <div class="day-topic">Moyenne · Diagrammes · Vérifier un pourcentage</div>
+    </div>
+    <span class="day-tag tag-stats">Stats</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="day-body">
+    <div class="section-title">// À traiter</div>
+    <ul class="task-list">
+      <li>Moyenne = somme ÷ effectif total</li>
+      <li>Lire un diagramme en barres → retrouver les effectifs</li>
+      <li>Réflexe "moins de 15%" → calculer 15% de l'effectif, puis comparer</li>
+    </ul>
+    <div class="section-title">// Vidéos YouTube</div>
+    <div class="yt-grid">
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=Yvan+Monka+statistiques+moyenne+mediane+3eme" target="_blank"><span class="yt-icon">▶</span> Yvan Monka – statistiques 3ème</a>
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=maths+tiques+probabilites+3eme+cours+exercices" target="_blank"><span class="yt-icon">▶</span> Maths & Tiques – probabilités 3ème</a>
+    </div>
+    <div class="section-title">// Exercices avec correction</div>
+
+    <div class="ex-block">
+      <div class="ex-header"><span class="ex-title">Exercice 1 – Objectif infractions</span><span class="ex-difficulty diff-medium">Moyen</span></div>
+      <div class="ex-question">Sur 7 semaines, le nombre d'infractions est : <span class="math">61 ; 56 ; 72 ; 66 ; 55 ; 61 ; 69</span>. L'objectif est de ne pas dépasser 60 infractions/semaine en moyenne. Cet objectif est-il atteint ?</div>
+      <button class="show-corr-btn" onclick="toggleCorr(this)">▸ Voir la correction</button>
+      <div class="correction">
+        <div class="step"><span class="step-num">1.</span><span class="step-text">Somme : <span class="math">61+56+72+66+55+61+69 = 440</span></span></div>
+        <div class="step"><span class="step-num">2.</span><span class="step-text">Moyenne : <span class="math">440 ÷ 7 ≈ 62,86</span> infractions/semaine</span></div>
+        <div class="step"><span class="step-num">3.</span><span class="step-text">62,86 > 60 → l'objectif n'est PAS atteint.</span></div>
+        <p class="result">✓ L'objectif de 60 max n'est pas atteint (62,86 par semaine).</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- J07 -->
+<div class="day-card" id="day7">
+  <div class="day-header" onclick="toggleDay('day7')">
+    <div class="day-check" onclick="toggleDone(event,'day7')">✓</div>
+    <div class="day-num">J07</div>
+    <div class="day-info">
+      <div class="day-name">DIMANCHE – Bilan Semaine 1</div>
+      <div class="day-topic">1 exercice / thème · Chrono 1h30 · Fiche erreurs</div>
+    </div>
+    <span class="day-tag tag-review">Bilan</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="day-body">
+    <div class="section-title">// Protocole</div>
+    <ul class="task-list">
+      <li>1 équation + 1 programme de calcul (10 min)</li>
+      <li>1 Thalès + 1 Pythagore (15 min)</li>
+      <li>1 exercice cercle / angle inscrit (10 min)</li>
+      <li>1 stats / probabilité (10 min)</li>
+      <li>1 exercice fonctions : image + antécédent (10 min)</li>
+      <li>Corriger → noter les erreurs sur une fiche pour la semaine 2</li>
+    </ul>
+    <div class="section-title">// Annales officielles</div>
+    <div class="yt-grid">
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=correction+brevet+maths+2023+sujet+entier" target="_blank"><span class="yt-icon">▶</span> Correction Brevet Maths 2023 complet</a>
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=correction+brevet+maths+2022+sujet+entier" target="_blank"><span class="yt-icon">▶</span> Correction Brevet Maths 2022 complet</a>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SEMAINE 2 ===== -->
+<div class="week-header w2">
+  <div class="week-badge">SEMAINE 2</div>
+  <span class="week-title">Conditions d'examen</span>
+  <div class="week-line"></div>
+</div>
+
+<!-- J08 -->
+<div class="day-card" id="day8">
+  <div class="day-header" onclick="toggleDay('day8')">
+    <div class="day-check" onclick="toggleDone(event,'day8')">✓</div>
+    <div class="day-num">J08</div>
+    <div class="day-info">
+      <div class="day-name">LUNDI – Aires & Périmètres</div>
+      <div class="day-topic">Carré · Rectangle · Disque · Exercice 4</div>
+    </div>
+    <span class="day-tag tag-geo">Géométrie</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="day-body">
+    <div class="section-title">// À traiter</div>
+    <ul class="task-list">
+      <li>Aire carré = côté² · Aire rectangle = L × l · Aire disque = π × r²</li>
+      <li>Réflexe : L = Aire ÷ largeur (cf. Question 4 Exercice 4)</li>
+      <li>15 calculs d'aires variés</li>
+    </ul>
+    <div class="section-title">// Vidéos YouTube</div>
+    <div class="yt-grid">
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=Yvan+Monka+aires+perimetre+3eme+formules" target="_blank"><span class="yt-icon">▶</span> Yvan Monka – aires et périmètres</a>
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=prof+en+poche+aire+disque+cercle+3eme" target="_blank"><span class="yt-icon">▶</span> Prof en Poche – aire du disque</a>
+    </div>
+    <div class="section-title">// Exercices avec correction</div>
+
+    <div class="ex-block">
+      <div class="ex-header"><span class="ex-title">Exercice 4 – Q1 : aire 4 carrés</span><span class="ex-difficulty diff-easy">Facile</span></div>
+      <div class="ex-question">Chaque carré a un côté de <span class="math">3,5 m</span>. Quelle est l'aire totale des 4 zones engazonnées ?</div>
+      <button class="show-corr-btn" onclick="toggleCorr(this)">▸ Voir la correction</button>
+      <div class="correction">
+        <div class="step"><span class="step-num">1.</span><span class="step-text">Aire d'un carré : <span class="math">3,5² = 12,25 m²</span></span></div>
+        <div class="step"><span class="step-num">2.</span><span class="step-text">4 carrés : <span class="math">4 × 12,25 = 49 m²</span></span></div>
+        <p class="result">✓ Aire totale = 49 m²</p>
+      </div>
+    </div>
+
+    <div class="ex-block">
+      <div class="ex-header"><span class="ex-title">Exercice 4 – Q4 : longueur rectangle</span><span class="ex-difficulty diff-medium">Moyen</span></div>
+      <div class="ex-question">Un rectangle de largeur <span class="math">4 m</span> a une aire de <span class="math">65 m²</span>. Quelle est sa longueur ?</div>
+      <button class="show-corr-btn" onclick="toggleCorr(this)">▸ Voir la correction</button>
+      <div class="correction">
+        <div class="step"><span class="step-num">1.</span><span class="step-text">Formule : <span class="math">Aire = Longueur × Largeur</span></span></div>
+        <div class="step"><span class="step-num">2.</span><span class="step-text"><span class="math">Longueur = Aire ÷ Largeur = 65 ÷ 4 = 16,25 m</span></span></div>
+        <p class="result">✓ La longueur du rectangle est 16,25 m.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- J09 -->
+<div class="day-card" id="day9">
+  <div class="day-header" onclick="toggleDay('day9')">
+    <div class="day-check" onclick="toggleDone(event,'day9')">✓</div>
+    <div class="day-num">J09</div>
+    <div class="day-info">
+      <div class="day-name">MARDI – Algorithmique</div>
+      <div class="day-topic">Scratch · Programme de calcul · Expression algébrique</div>
+    </div>
+    <span class="day-tag tag-algo">Algo</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="day-body">
+    <div class="section-title">// À traiter</div>
+    <ul class="task-list">
+      <li>Simuler un algorithme Scratch à la main, étape par étape</li>
+      <li>Lire les blocs : variable → calcul → affichage</li>
+      <li>Trouver les x qui donnent 0 dans un programme de calcul</li>
+    </ul>
+    <div class="section-title">// Vidéos YouTube</div>
+    <div class="yt-grid">
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=Yvan+Monka+algorithme+Scratch+maths+3eme" target="_blank"><span class="yt-icon">▶</span> Yvan Monka – algorithme Scratch maths</a>
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=maths+tiques+programme+calcul+expression+algebrique+3eme" target="_blank"><span class="yt-icon">▶</span> Maths & Tiques – programme de calcul</a>
+    </div>
+    <div class="section-title">// Exercices avec correction</div>
+
+    <div class="ex-block">
+      <div class="ex-header"><span class="ex-title">Question 5 – Algorithme Scratch</span><span class="ex-difficulty diff-easy">Facile</span></div>
+      <div class="ex-question">Algorithme : variable = réponse → résultat = 6 × variable → résultat = résultat + 20 → résultat = résultat / 4. On choisit 2 comme nombre de départ. Quel résultat obtient-on ?</div>
+      <button class="show-corr-btn" onclick="toggleCorr(this)">▸ Voir la correction</button>
+      <div class="correction">
+        <div class="step"><span class="step-num">1.</span><span class="step-text">variable = 2</span></div>
+        <div class="step"><span class="step-num">2.</span><span class="step-text"><span class="math">résultat = 6 × 2 = 12</span></span></div>
+        <div class="step"><span class="step-num">3.</span><span class="step-text"><span class="math">résultat = 12 + 20 = 32</span></span></div>
+        <div class="step"><span class="step-num">4.</span><span class="step-text"><span class="math">résultat = 32 / 4 = 8</span></span></div>
+        <p class="result">✓ Le résultat affiché est 8.</p>
+      </div>
+    </div>
+
+    <div class="ex-block">
+      <div class="ex-header"><span class="ex-title">Exercice 3 – Q2c : obtenir 0</span><span class="ex-difficulty diff-hard">Difficile</span></div>
+      <div class="ex-question">Programme de calcul donne <span class="math">f(x) = 3x² − 2x</span>. Quels nombres choisir au départ pour obtenir 0 ?</div>
+      <button class="show-corr-btn" onclick="toggleCorr(this)">▸ Voir la correction</button>
+      <div class="correction">
+        <div class="step"><span class="step-num">1.</span><span class="step-text">Résoudre <span class="math">3x² − 2x = 0</span></span></div>
+        <div class="step"><span class="step-num">2.</span><span class="step-text">Factoriser : <span class="math">x(3x − 2) = 0</span></span></div>
+        <div class="step"><span class="step-num">3.</span><span class="step-text">Soit <span class="math">x = 0</span>, soit <span class="math">3x − 2 = 0 → x = 2/3</span></span></div>
+        <p class="result">✓ Les deux nombres sont x = 0 et x = 2/3.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- J10 -->
+<div class="day-card" id="day10">
+  <div class="day-header" onclick="toggleDay('day10')">
+    <div class="day-check" onclick="toggleDone(event,'day10')">✓</div>
+    <div class="day-num">J10</div>
+    <div class="day-info">
+      <div class="day-name">MERCREDI – Annale Blanche Partie 1</div>
+      <div class="day-topic">Sans calculatrice · 20 min chrono · Correction immédiate</div>
+    </div>
+    <span class="day-tag tag-exam">Examen</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="day-body">
+    <div class="section-title">// Protocole</div>
+    <ul class="task-list">
+      <li>Prendre une annale 2022 ou 2023 – Partie 1 uniquement</li>
+      <li>Chronomètre : 20 min strictes, stylo posé à la fin</li>
+      <li>Corriger immédiatement, noter les erreurs</li>
+      <li>Objectif minimum : 5/6 points</li>
+    </ul>
+    <div class="section-title">// Trouver des annales</div>
+    <div class="yt-grid">
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=correction+brevet+maths+2023+partie+1+automatismes" target="_blank"><span class="yt-icon">▶</span> Correction Brevet 2023 – Partie 1</a>
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=correction+brevet+maths+2022+automatismes+sans+calculatrice" target="_blank"><span class="yt-icon">▶</span> Correction Brevet 2022 – Partie 1</a>
+    </div>
+  </div>
+</div>
+
+<!-- J11 -->
+<div class="day-card" id="day11">
+  <div class="day-header" onclick="toggleDay('day11')">
+    <div class="day-check" onclick="toggleDone(event,'day11')">✓</div>
+    <div class="day-num">J11</div>
+    <div class="day-info">
+      <div class="day-name">JEUDI – Annale Blanche Partie 2</div>
+      <div class="day-topic">Avec calculatrice · 1h chrono · 4 exercices</div>
+    </div>
+    <span class="day-tag tag-exam">Examen</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="day-body">
+    <div class="section-title">// Protocole</div>
+    <ul class="task-list">
+      <li>Annale récente – Partie 2 uniquement, 1h chrono</li>
+      <li>Poser TOUS les calculs – les points de méthode comptent !</li>
+      <li>Corriger après, identifier les réflexes manquants</li>
+      <li>Objectif minimum : 9/14 points</li>
+    </ul>
+    <div class="section-title">// Ressources</div>
+    <div class="yt-grid">
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=correction+brevet+maths+2023+partie+2+avec+calculatrice" target="_blank"><span class="yt-icon">▶</span> Correction Brevet 2023 – Partie 2</a>
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=correction+brevet+maths+2024+partie+2" target="_blank"><span class="yt-icon">▶</span> Correction Brevet 2024 – Partie 2</a>
+    </div>
+  </div>
+</div>
+
+<!-- J12 -->
+<div class="day-card" id="day12">
+  <div class="day-header" onclick="toggleDay('day12')">
+    <div class="day-check" onclick="toggleDone(event,'day12')">✓</div>
+    <div class="day-num">J12</div>
+    <div class="day-info">
+      <div class="day-name">VENDREDI – Fiches Réflexes</div>
+      <div class="day-topic">6 réflexes · Mémorisation active · Récitation</div>
+    </div>
+    <span class="day-tag tag-review">Mémo</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="day-body">
+    <div class="section-title">// À mémoriser absolument</div>
+    <ul class="task-list">
+      <li>Thalès : HM/HB = HS/HF = MS/BF (triangles emboîtés + parallèles)</li>
+      <li>Pythagore : hypoténuse² = somme des carrés des autres côtés</li>
+      <li>Angle inscrit dans demi-cercle = 90° (diamètre = hypoténuse)</li>
+      <li>Moyenne = somme ÷ effectif · Médiane = valeur du milieu (série triée)</li>
+      <li>Fonction : image = f(valeur) · antécédent = résoudre f(x) = k</li>
+      <li>Équation : variables à gauche, nombres à droite, diviser</li>
+    </ul>
+    <div class="section-title">// Vidéos de synthèse</div>
+    <div class="yt-grid">
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=brevet+maths+reflexes+cles+revision+rapide" target="_blank"><span class="yt-icon">▶</span> Réflexes clés Brevet Maths</a>
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=maths+tiques+brevet+revision+complete+3eme" target="_blank"><span class="yt-icon">▶</span> Maths & Tiques – révision complète brevet</a>
+    </div>
+  </div>
+</div>
+
+<!-- J13 -->
+<div class="day-card" id="day13">
+  <div class="day-header" onclick="toggleDay('day13')">
+    <div class="day-check" onclick="toggleDone(event,'day13')">✓</div>
+    <div class="day-num">J13</div>
+    <div class="day-info">
+      <div class="day-name">SAMEDI – Simulation Brevet Complet</div>
+      <div class="day-topic">P1 (20 min) + P2 (1h) · Conditions réelles</div>
+    </div>
+    <span class="day-tag tag-exam">Blanc</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="day-body">
+    <div class="section-title">// Protocole blanc</div>
+    <ul class="task-list">
+      <li>Partie 1 : 20 min SANS calculatrice, stylo posé à la fin</li>
+      <li>Pause 5 min (comme le vrai jour)</li>
+      <li>Partie 2 : 1h AVEC calculatrice – 4 exercices complets</li>
+      <li>Correction stricte avec barème → calculer son score /20</li>
+    </ul>
+    <div class="section-title">// Sujets & corrections</div>
+    <div class="yt-grid">
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=correction+brevet+maths+2024+sujet+complet" target="_blank"><span class="yt-icon">▶</span> Correction Brevet 2024 – sujet complet</a>
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=brevet+maths+sujet+blanc+correction+3eme" target="_blank"><span class="yt-icon">▶</span> Sujet blanc Brevet Maths + correction</a>
+    </div>
+  </div>
+</div>
+
+<!-- J14 -->
+<div class="day-card" id="day14">
+  <div class="day-header" onclick="toggleDay('day14')">
+    <div class="day-check" onclick="toggleDone(event,'day14')">✓</div>
+    <div class="day-num">J14</div>
+    <div class="day-info">
+      <div class="day-name">DIMANCHE – Consolidation Finale</div>
+      <div class="day-topic">Points fragiles · Relire fiches · Préparer le matériel</div>
+    </div>
+    <span class="day-tag tag-review">Final</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="day-body">
+    <div class="section-title">// Protocole final</div>
+    <ul class="task-list">
+      <li>Reprendre la fiche d'erreurs notée en J07 et J11</li>
+      <li>Refaire uniquement les exercices sur les thèmes encore fragiles</li>
+      <li>Relire les 6 fiches réflexes à voix haute</li>
+      <li>⚠️ PAS de nouveau chapitre – ancrer ce qui est déjà su</li>
+      <li>Préparer : calculatrice (piles ?), compas, règle, rapporteur, stylos bleus/rouges</li>
+    </ul>
+    <div class="section-title">// Conseils jour J</div>
+    <div class="yt-grid">
+      <a class="yt-btn" href="https://www.youtube.com/results?search_query=conseils+brevet+maths+jour+examen+methode" target="_blank"><span class="yt-icon">▶</span> Conseils pour le jour du Brevet</a>
+    </div>
+  </div>
+</div>
+
+<!-- REFLEXES -->
+<div class="reflexes-box">
+  <h3>// 6 RÉFLEXES JOUR J</h3>
+  <ul class="reflex-list">
+    <li>Équation → variables à gauche, chiffres à droite</li>
+    <li>Thalès → repérer le parallélisme, écrire les 3 rapports</li>
+    <li>Pythagore → hypoténuse = côté face à l'angle droit</li>
+    <li>Angle inscrit dans demi-cercle = 90°</li>
+    <li>Fonction → image = f(x) · antécédent : résoudre f(x) = k</li>
+    <li>Statistiques → calculer le % avant de conclure</li>
+  </ul>
+</div>
+
+</div>
+
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+function toggleDay(id) {
+  const card = document.getElementById(id);
+  card.classList.toggle('open');
+}
+
+function toggleDone(e, id) {
+  e.stopPropagation();
+  const card = document.getElementById(id);
+  card.classList.toggle('completed');
+  updateProgress();
+  saveState();
+}
+
+function toggleCorr(btn) {
+  const corr = btn.nextElementSibling;
+  corr.classList.toggle('visible');
+  btn.textContent = corr.classList.contains('visible') ? '▾ Masquer la correction' : '▸ Voir la correction';
+}
+
+function updateProgress() {
+  const done = document.querySelectorAll('.day-card.completed').length;
+  const pct = Math.round((done / 14) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressCount').textContent = done + ' / 14 jours';
+}
+
+function saveState() {
+  const state = {};
+  for (let i = 1; i <= 14; i++) {
+    const c = document.getElementById('day' + i);
+    if (c) state['d' + i] = c.classList.contains('completed');
+  }
+  try { localStorage.setItem('brevet_v2', JSON.stringify(state)); } catch(e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('brevet_v2');
+    if (!raw) return;
+    const s = JSON.parse(raw);
+    for (const k in s) {
+      const id = 'day' + k.slice(1);
+      const c = document.getElementById(id);
+      if (c && s[k]) c.classList.add('completed');
+    }
+  } catch(e) {}
+  updateProgress();
+}
+
+window.addEventListener('scroll', () => {
+  document.getElementById('scrollTop').classList.toggle('visible', window.scrollY > 300);
+});
+
+loadState();
+
+const cards = document.querySelectorAll('.day-card');
+cards.forEach((card, i) => {
+  card.style.opacity = '0';
+  card.style.transform = 'translateY(10px)';
+  setTimeout(() => {
+    card.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
+    card.style.opacity = '1';
+    card.style.transform = 'translateY(0)';
+  }, 60 + i * 35);
+});
+</script>
+</body>
+</html>
